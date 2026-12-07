@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#141118" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Noël • Calendrier 2027" />
+  <title>Pour toi — Noël & Calendrier 2027</title>
+  <style>
+    :root {
+      --bg: #120f16;
+      --card: #1c1722;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text: #f7f4fa;
+      --muted: #b8afc4;
+      --accent: #ff6b8b;
+      --accent-soft: rgba(255, 107, 139, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #261b2d 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .welcome-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 28px 22px;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      letter-spacing: 0.4px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .welcome-message {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .day-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      overflow: hidden;
+    }
+
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 13px;
+      color: var(--muted);
+      gap: 8px;
+    }
+
+    .date-label {
+      color: var(--text);
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .image-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #16121b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .image-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .placeholder-msg {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .love-note {
+      padding: 18px;
+      font-size: 16px;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      padding: 0 18px 18px;
+    }
+
+    button {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+    }
+
+    .install-box {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 20px;
+    }
+
+    .install-box h2 {
+      font-size: 17px;
+      margin-bottom: 10px;
+    }
+
+    .steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .steps strong {
+      color: var(--text);
+    }
+
+    .code-box {
+      background: #0e0b11;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: #dfd8ea;
+      overflow-x: auto;
+      white-space: pre;
+      margin-bottom: 10px;
+    }
+
+    .copy-feedback {
+      text-align: center;
+      font-size: 12px;
+      color: #7ee787;
+      min-height: 16px;
+      margin-top: 6px;
+    }
+
+    .top-link {
+      background: none;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 4px 0;
+      text-align: left;
+      flex: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- ÉCRAN 1 : ACCUEIL DE NOËL (APRÈS SCAN DU QR CODE) -->
+    <section class="screen active" id="welcomeScreen">
+      <div class="welcome-card">
+        <div class="badge">JOYEUX NOËL MON CŒUR</div>
+        <h1>Ton calendrier 2027</h1>
+        <p class="welcome-message" id="christmasIntro">
+          Voici ton calendrier de l'année 2027 : chaque jour, une petite image et un mot d'amour rien que pour toi. Clique juste en dessous pour ouvrir le tout premier jour !
+        </p>
+        <button class="btn-primary" id="startCalendarBtn" type="button" style="width: 100%;">
+          Ouvrir le 25 décembre →
+        </button>
+      </div>
+    </section>
+
+    <!-- ÉCRAN 2 : CALENDRIER + WIDGET -->
+    <section class="screen" id="calendarScreen">
+      <button class="top-link" id="backToWelcomeBtn" type="button">← Revoir le mot de Noël</button>
+
+      <div class="day-card">
+        <div class="day-header">
+          <span class="date-label" id="dateLabel">Chargement...</span>
+          <span id="dayCounter">Jour -- / 372</span>
+        </div>
+
+        <div class="image-box" id="imageBox">
+          <img id="dayImage" alt="Illustration du jour" style="display: none;" />
+          <div class="placeholder-msg" id="fallbackBox">
+            Image du jour non encore publiée.<br />
+            Fichier attendu : <strong id="expectedFile">2026-12-25.jpg</strong>
+          </div>
+        </div>
+
+        <p class="love-note" id="loveNote"></p>
+
+        <div class="controls">
+          <button class="btn-secondary" id="prevBtn" type="button">← Jour préc.</button>
+          <button class="btn-secondary" id="todayBtn" type="button">Aujourd'hui</button>
+          <button class="btn-secondary" id="nextBtn" type="button">Jour suiv. →</button>
+        </div>
+      </div>
+
+      <div class="install-box">
+        <h2>Mettre en widget sur ton iPhone</h2>
+        <ol class="steps">
+          <li><strong>Icône appli :</strong> Dans Safari, appuie sur <strong>Partager</strong> puis <strong>Sur l'écran d'accueil</strong>.</li>
+          <li><strong>Widget image du jour :</strong> Télécharge l'app gratuite <strong>Scriptable</strong>, crée un nouveau script (<code>+</code>), colle le code ci-dessous et ajoute le widget Scriptable sur l'écran d'accueil. Un clic sur le widget ouvrira le calendrier complet.</li>
+        </ol>
+
+        <div class="code-box" id="scriptableCode"></div>
+        <button class="btn-primary" id="copyScriptBtn" type="button" style="width: 100%;">
+          Copier le code du widget Scriptable
+        </button>
+        <div class="copy-feedback" id="copyFeedback"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CONFIG = {
+      githubUser: "Alexisanglt",
+      githubRepo: "calendrier-2027",
+      branch: "main",
+      imageFolder: ""
+    };
+
+    const CUSTOM_NOTES = {
+      "2026-12-25": "Joyeux Noël mon cœur ! Premier jour de ton calendrier, et ce n'est que le début.",
+      "2026-12-26": "J'espère que le père Noël t'a bien gâtée... même si mon meilleur cadeau reste de t'avoir avec moi.",
+      "2026-12-27": "Entre deux restes de fêtes et un peu de repos, petit rappel que je t'aime fort.",
+      "2026-12-28": "J'adore cette fin d'année avec toi, tranquille et complice.",
+      "2026-12-29": "Juste un petit mot doux pour te dire que tu comptes énormément pour moi.",
+      "2026-12-30": "Plus que deux jours avant de basculer en 2027 ensemble.",
+      "2026-12-31": "Dernier jour de 2026 : merci pour tout ce qu'on a partagé cette année, cap sur 2027 tous les deux.",
+      "2027-01-01": "Bonne année mon cœur, 2027 commence officiellement avec toi à mes côtés.",
+      "2027-02-14": "Joyeuse Saint-Valentin mon cœur, je t'aime fort, tout simplement."
+    };
+
+    const DEFAULT_NOTE = "Un petit mot tout doux pour t'accompagner aujourd'hui ❤️";
+
+    function getCalendarDates() {
+      const dates = [];
+      const start = new Date(2026, 11, 25);
+      const end = new Date(2027, 11, 31);
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        dates.push(`${y}-${m}-${day}`);
+      }
+      return dates;
+    }
+
+    const calendarDates = getCalendarDates();
+
+    function getStartIndex() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      const todayStr = `${y}-${m}-${d}`;
+      const idx = calendarDates.indexOf(todayStr);
+      if (idx !== -1) return idx;
+      const start2026 = new Date(2026, 11, 25);
+      return now < start2026 ? 0 : calendarDates.length - 1;
+    }
+
+    let currentIndex = 0;
+
+    function getImageUrl(dateStr) {
+      const folder = CONFIG.imageFolder ? CONFIG.imageFolder.replace(/^\/|\/$/g, "") + "/" : "";
+      return `https://raw.githubusercontent.com/${CONFIG.githubUser}/${CONFIG.githubRepo}/${CONFIG.branch}/${folder}${dateStr}.jpg`;
+    }
+
+    function formatFrenchDate(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString("fr-FR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    function renderDay(index) {
+      currentIndex = Math.max(0, Math.min(calendarDates.length - 1, index));
+      const dateStr = calendarDates[currentIndex];
+      const url = getImageUrl(dateStr);
+
+      document.getElementById("dateLabel").textContent = formatFrenchDate(dateStr);
+      document.getElementById("dayCounter").textContent = `Jour ${currentIndex + 1} / ${calendarDates.length}`;
+      document.getElementById("expectedFile").textContent = `${dateStr}.jpg`;
+      document.getElementById("loveNote").textContent = CUSTOM_NOTES[dateStr] || DEFAULT_NOTE;
+
+      const imgEl = document.getElementById("dayImage");
+      const fallbackEl = document.getElementById("fallbackBox");
+
+      imgEl.style.display = "none";
+      fallbackEl.style.display = "block";
+
+      imgEl.onload = () => {
+        fallbackEl.style.display = "none";
+        imgEl.style.display = "block";
+      };
+      imgEl.onerror = () => {
+        imgEl.style.display = "none";
+        fallbackEl.style.display = "block";
+      };
+      imgEl.src = url;
+    }
+
+    const folderPath = CONFIG.imageFolder ? CONFIG.imageFolder.replace(/^\/|\/$/g, "") + "/" : "";
+    const siteUrl = `https://${CONFIG.githubUser.toLowerCase()}.github.io/${CONFIG.githubRepo}/`;
+    const scriptableSnippet = `const GITHUB_USER = "${CONFIG.githubUser}";
+const GITHUB_REPO = "${CONFIG.githubRepo}";
+const BRANCH = "${CONFIG.branch}";
+const FOLDER = "${folderPath}";
+const SITE_URL = "${siteUrl}";
+
+const now = new Date();
+const y = now.getFullYear();
+const m = String(now.getMonth() + 1).padStart(2, "0");
+const d = String(now.getDate()).padStart(2, "0");
+const dateStr = \`\${y}-\${m}-\${d}\`;
+
+const imgUrl = \`https://raw.githubusercontent.com/\${GITHUB_USER}/\${GITHUB_REPO}/\${BRANCH}/\${FOLDER}\${dateStr}.jpg?t=\${Date.now()}\`;
+
+const widget = new ListWidget();
+widget.setPadding(0, 0, 0, 0);
+widget.backgroundColor = new Color("#120f16");
+widget.url = SITE_URL;
+
+try {
+  const req = new Request(imgUrl);
+  req.timeoutInterval = 15;
+  const img = await req.loadImage();
+  if (img) {
+    widget.backgroundImage = img;
+  }
+} catch (e) {
+  const msg = widget.addText(\`Visuel du \${dateStr} en préparation...\`);
+  msg.textColor = new Color("#b8afc4");
+  msg.font = Font.systemFont(12);
+  msg.centerAlignText();
+}
+
+widget.refreshAfterDate = new Date(now.getTime() + 60 * 60 * 1000);
+
+if (config.runsInWidget) {
+  Script.setWidget(widget);
+} else {
+  await widget.presentMedium();
+}
+Script.complete();`;
+
+    document.getElementById("scriptableCode").textContent = scriptableSnippet;
+
+    const welcomeScreen = document.getElementById("welcomeScreen");
+    const calendarScreen = document.getElementById("calendarScreen");
+
+    document.getElementById("startCalendarBtn").addEventListener("click", () => {
+      welcomeScreen.classList.remove("active");
+      calendarScreen.classList.add("active");
+      renderDay(getStartIndex());
+    });
+
+    document.getElementById("backToWelcomeBtn").addEventListener("click", () => {
+      calendarScreen.classList.remove("active");
+      welcomeScreen.classList.add("active");
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => renderDay(currentIndex - 1));
+    document.getElementById("nextBtn").addEventListener("click", () => renderDay(currentIndex + 1));
+    document.getElementById("todayBtn").addEventListener("click", () => renderDay(getStartIndex()));
+
+    document.getElementById("copyScriptBtn").addEventListener("click", async () => {
+      const feedback = document.getElementById("copyFeedback");
+      try {
+        await navigator.clipboard.writeText(scriptableSnippet);
+        feedback.textContent = "Code copié dans le presse-papiers !";
+      } catch {
+        feedback.textContent = "Sélectionne le cadre ci-dessus pour copier le code.";
+      }
+    });
+  </script>
+</body>
+</html>
